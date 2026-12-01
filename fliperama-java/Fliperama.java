@@ -125,6 +125,60 @@ public class Fliperama {
         jogador.partidas = jogador.partidas + 1;
     }
 
+    static String sortearJogada(){
+        int n = sorteio.nextInt(3);
+
+        if (n == 0){
+            return "pedra";
+        } else if (n == 1){
+            return "papel";
+        }
+        return "tesoura";
+    }
+
+    static boolean vence(String a, String b){
+        return (a.equals("pedra") && b.equals("tesoura"))
+        || (a.equals("papel") && b.equals("pedra"))
+        || (a.equals("tesoura") && b.equals("papel"));
+    }
+
+    static String lerJogada(){
+        String jogada = ler_texto("pedra, papel ou tesoura");
+
+        while(!jogada.equals("pedra") && !jogada.equals("papel") && !jogada.equals("tesoura")){
+            jogada = ler_texto("Jogada Inválida! pedra, papel ou teosura");
+        }
+        return jogada;
+    }
+
+    static void jogarPedraPapel(ArrayList<jogador> jogadores){
+        jogador jogador;
+        String quem, sua, minha;
+        int pos;
+
+        titulo("PEDRA, PAPEL E TESOURA");
+        quem = ler_texto("Quem vai jogar");
+        pos = buscar(jogadores, quem);
+        if (pos == -1){
+            System.out.println("Cadastre esse apelido primeiro");
+            return;
+        }
+
+        sua = lerJogada();
+        minha = sortearJogada();
+        System.out.println("Eu joguei " + minha + ".");
+        if (sua.equals(minha)){
+            System.out.println("Empate!");
+        }else if (vence(sua, minha)){
+            System.out.println("Você venceu, " + quem + "!");
+        }else{
+            System.out.println("Eu venci!");
+        }
+
+        jogador = jogadores.get(pos);
+        jogador.partidas = jogador.partidas + 1;
+    } 
+
     static void mostrarMenu(){
         linha();
         System.out.println("   FLIPERAMA DO " + DONO);
@@ -132,6 +186,7 @@ public class Fliperama {
         System.out.println("[1] Adivnhe o Numero");
         System.out.println("[2] Cadastrar jogador");
         System.out.println("[3] Listar jogadores");
+        System.out.println("[4] Pedra, Papel e Tesoura");
         System.out.println("[0] Sair");
         linha();
     }
@@ -141,17 +196,19 @@ public class Fliperama {
         int opcao;
 
         mostrarMenu();
-        opcao = lerNumero("Sua escolha", 0, 3);
+        opcao = lerNumero("Sua escolha", 0, 4);
         while(opcao != 0){
             if (opcao == 1){
                 jogarAdivinhe(jogadores);
             }else if (opcao == 2){
                 cadastrar(jogadores);
-            }else {
+            }else if (opcao == 3) {
                 listar(jogadores);
+            }else{
+                jogarPedraPapel(jogadores);
             }
             mostrarMenu();
-            opcao = lerNumero("Sua escolha", 0, 3);
+            opcao = lerNumero("Sua escolha", 0, 4);
         }
 
         titulo("Ate a proxima!");
