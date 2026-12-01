@@ -2,10 +2,16 @@
 * Disciplina : PCAP-2026
 * Projeto    : MeuApp v5.0 - o Fliperama em Java (Aula 33)
 * Autor      : Pedro André Paes de Andrade Blaka
-* LIAC       : Menu do Fliperama em Java: metodos que desenham, um le
-*              um numero dentr de uma faixa, e o laco que so para no 0 
+* LIAC       : Menu com validação e cadastro de jogadores: cada jogador e
+*              uma ficha (classe jogador) guardada numa lista que cresce.
 */
+import java.util.ArrayList;
 import java.util.Scanner;
+
+class jogador {
+    String apelido;
+    int partidas;
+}
 
 public class Fliperama {
     static final String DONO = "Pedro Blaka";
@@ -43,6 +49,35 @@ public class Fliperama {
         return numero;
     }
 
+    static String ler_texto(String mensagem){
+        System.out.print(mensagem + ": ");
+        return teclado.nextLine();
+    }
+
+    static void cadastrar(ArrayList<jogador> jogadores){
+        jogador novo = new jogador();
+
+        titulo("NOVO JOGADOR");
+        novo.apelido = ler_texto("Apelido");
+        novo.partidas = 0;
+        jogadores.add(novo);
+        System.out.println("Jogador " + novo.apelido + " cadastrado");
+    }
+
+    static void listar(ArrayList<jogador> jogadores){
+        jogador j;
+        int i, qtd = jogadores.size();
+
+        titulo("JOGADORES CADASTRADOS");
+        if(qtd == 0){
+            System.out.println("Nenhum jogador cadastrado ainda.");
+        }
+        for (i = 0; i < qtd; i++){
+            j = jogadores.get(i);
+            System.out.println(j.apelido + " | " + j.partidas + " partidas");
+        }
+    }
+
     static void mostrarMenu(){
         linha();
         System.out.println("   FLIPERAMA DO " + DONO);
@@ -55,6 +90,7 @@ public class Fliperama {
     }
 
     public static void main(String[] args){
+        ArrayList<jogador> jogadores = new ArrayList<jogador>();
         int opcao;
 
         mostrarMenu();
@@ -63,9 +99,9 @@ public class Fliperama {
             if (opcao == 1){
                 System.out.println("O jogo entra na Fase 3");
             }else if (opcao == 2){
-                System.out.println("O jogo entra Fase 2.");
+                cadastrar(jogadores);
             }else {
-                System.out.println("A lista entra entra 2");
+                listar(jogadores);
             }
             mostrarMenu();
             opcao = lerNumero("Sua escolha", 0, 3);
