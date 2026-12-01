@@ -109,6 +109,17 @@ public class Fliperama {
 
         titulo("NOVO JOGADOR");
         novo.apelido = ler_texto("Apelido");
+
+        if (novo.apelido.isEmpty()){
+            System.out.println("Não pode deixar em Branco!!");
+            return;
+        }
+
+        if (buscar(jogadores, novo.apelido) != -1){
+            System.out.println("Esse apelido ja foi cadastrado!");
+            return;
+        }
+
         novo.partidas = 0;
         jogadores.add(novo);
         System.out.println("Jogador " + novo.apelido + " cadastrado");
