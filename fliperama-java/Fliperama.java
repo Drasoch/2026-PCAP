@@ -3,7 +3,7 @@
 * Projeto    : MeuApp v5.0 - o Fliperama em Java (Aula 33)
 * Autor      : Pedro André Paes de Andrade Blaka
 * LIAC       : Menu com validação, cadastro de jogadores em fichas (classe
-*              jogador) numa lista que cresce e um jogo que conta as
+*              Jogador) numa lista que cresce e um jogo que conta as
 *              partidas de quem jogou.
 */
 import java.io.File;
@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.Random;
 import java.util.Scanner;
 
-class jogador {
+class Jogador {
     String apelido;
     int partidas;
 }
@@ -56,12 +56,12 @@ public class Fliperama {
         return numero;
     }
 
-    static String ler_texto(String mensagem){
+    static String lerTexto(String mensagem){
         System.out.print(mensagem + ": ");
         return teclado.nextLine();
     }
 
-    static int buscar(ArrayList<jogador> jogadores, String procurado) {
+    static int buscar(ArrayList<Jogador> jogadores, String procurado) {
         int i, qtd = jogadores.size();
 
         for (i = 0; i < qtd; i++){
@@ -72,9 +72,9 @@ public class Fliperama {
         return -1; 
     }
 
-    static void salvar(ArrayList<jogador> jogadores) throws IOException{
+    static void salvar(ArrayList<Jogador> jogadores) throws IOException{
         PrintWriter arquivo = new PrintWriter(ARQUIVO);
-        jogador j;
+        Jogador j;
         int i, qtd = jogadores.size();
 
         for(i = 0; i < qtd; i++){
@@ -84,11 +84,11 @@ public class Fliperama {
         arquivo.close();
     }
 
-    static void carregar(ArrayList<jogador> jogadores) throws IOException{
+    static void carregar(ArrayList<Jogador> jogadores) throws IOException{
         File arquivo = new File(ARQUIVO);
         Scanner leitor;
         String[] partes;
-        jogador j;
+        Jogador j;
 
         if(!arquivo.exists()){
             return;
@@ -96,7 +96,7 @@ public class Fliperama {
         leitor = new Scanner(arquivo);
         while(leitor.hasNextLine()){
             partes = leitor.nextLine().split(",");
-            j = new jogador();
+            j = new Jogador();
             j.apelido = partes[0];
             j.partidas = Integer.parseInt(partes[1]);
             jogadores.add(j);
@@ -104,14 +104,19 @@ public class Fliperama {
         leitor.close();
     }
 
-    static void cadastrar(ArrayList<jogador> jogadores){
-        jogador novo = new jogador();
+    static void cadastrar(ArrayList<Jogador> jogadores) throws IOException{
+        Jogador novo = new Jogador();
 
         titulo("NOVO JOGADOR");
-        novo.apelido = ler_texto("Apelido");
+        novo.apelido = lerTexto("Apelido");
 
         if (novo.apelido.isEmpty()){
             System.out.println("Não pode deixar em Branco!!");
+            return;
+        }
+
+        if (novo.apelido.contains(",")){
+            System.out.println("O apelido não pode conter vírgula!");
             return;
         }
 
@@ -122,16 +127,17 @@ public class Fliperama {
 
         novo.partidas = 0;
         jogadores.add(novo);
-        System.out.println("Jogador " + novo.apelido + " cadastrado");
+        salvar(jogadores);
+        System.out.println( "Jogador " + novo.apelido + " cadastrado");
     }
 
-    static void listar(ArrayList<jogador> jogadores){
-        jogador j;
+    static void listar(ArrayList<Jogador> jogadores){
+        Jogador j;
         int i, qtd = jogadores.size();
 
         titulo("JOGADORES CADASTRADOS");
         if(qtd == 0){
-            System.out.println("Nenhum jogador cadastrado ainda.");
+            System.out.println("Nenhum Jogador cadastrado ainda.");
         }
         for (i = 0; i < qtd; i++){
             j = jogadores.get(i);
@@ -139,13 +145,39 @@ public class Fliperama {
         }
     }
 
-    static void jogarAdivinhe(ArrayList<jogador> jogadores){
-        jogador jogador;
+    static void excluir(ArrayList<Jogador> jogadores){
+        String quem;
+        int pos, confirmar;
+
+        titulo("EXCLUIR JOGADOR");
+
+        quem = lerTexto("Qual jogador deseja excluir");
+        pos = buscar(jogadores, quem);
+
+        if (pos == -1){
+            System.out.println("Jogador não encontrado!");
+            return;
+        }
+
+        System.out.println("Jogador encontrado: " + jogadores.get(pos).apelido);
+
+        confirmar = lerNumero("Deseja realmente excluir? (1- sim / 0- não)", 0, 1);
+
+        if(confirmar == 1){
+            jogadores.remove(pos);
+            System.out.println("Jogador excluído com sucesso!");
+        }else{
+            System.out.println("Exclusão cancelada!");
+        }
+    }
+
+    static void jogarAdivinhe(ArrayList<Jogador> jogadores) throws IOException{
+        Jogador Jogador;
         String quem;
         int pos, segredo, palpite, tentativas;
 
         titulo("ADIVINHE O NUMERO");
-        quem = ler_texto("Quem vai jogar");
+        quem = lerTexto("Quem vai jogar");
         pos = buscar(jogadores, quem);
         if (pos == -1){
             System.out.println("Cadastre esse apelido primeiro.");
@@ -168,8 +200,9 @@ public class Fliperama {
         }
         System.out.println("Acertou em " + tentativas + " tentativas, " + quem + "!");
 
-        jogador = jogadores.get(pos);
-        jogador.partidas = jogador.partidas + 1;
+        Jogador = jogadores.get(pos);
+        Jogador.partidas = Jogador.partidas + 1;
+        salvar(jogadores);
     }
 
     static String sortearJogada(){
@@ -190,28 +223,28 @@ public class Fliperama {
     }
 
     static String lerJogada(){
-        String jogada = ler_texto("pedra, papel ou tesoura");
+        String jogada = lerTexto("pedra, papel ou tesoura").toLowerCase();
 
         while(!jogada.equals("pedra") && !jogada.equals("papel") && !jogada.equals("tesoura")){
-            jogada = ler_texto("Jogada Inválida! pedra, papel ou teosura");
+            jogada = lerTexto("Jogada Inválida! pedra, papel ou teosura").toLowerCase();
         }
         return jogada;
     }
 
-    static void jogarPedraPapel(ArrayList<jogador> jogadores){
-        jogador jogador;
+    static void jogarPedraPapel(ArrayList<Jogador> jogadores) throws IOException{
+        Jogador Jogador;
         String quem, sua, minha;
         int pos;
 
         titulo("PEDRA, PAPEL E TESOURA");
-        quem = ler_texto("Quem vai jogar");
+        quem = lerTexto("Quem vai jogar");
         pos = buscar(jogadores, quem);
         if (pos == -1){
             System.out.println("Cadastre esse apelido primeiro");
             return;
         }
 
-        sua = lerJogada();
+        sua = lerJogada().toLowerCase();
         minha = sortearJogada();
         System.out.println("Eu joguei " + minha + ".");
         if (sua.equals(minha)){
@@ -222,8 +255,9 @@ public class Fliperama {
             System.out.println("Eu venci!");
         }
 
-        jogador = jogadores.get(pos);
-        jogador.partidas = jogador.partidas + 1;
+        Jogador = jogadores.get(pos);
+        Jogador.partidas = Jogador.partidas + 1;
+        salvar(jogadores);
     } 
 
     static void mostrarMenu(){
@@ -231,20 +265,21 @@ public class Fliperama {
         System.out.println("   FLIPERAMA DO " + DONO);
         linha();
         System.out.println("[1] Adivnhe o Numero");
-        System.out.println("[2] Cadastrar jogador");
+        System.out.println("[2] Cadastrar Jogador");
         System.out.println("[3] Listar jogadores");
         System.out.println("[4] Pedra, Papel e Tesoura");
+        System.out.println("[5] Excliuir jogador");
         System.out.println("[0] Sair");
         linha();
     }
 
     public static void main(String[] args) throws IOException{
-        ArrayList<jogador> jogadores = new ArrayList<jogador>();
+        ArrayList<Jogador> jogadores = new ArrayList<Jogador>();
         int opcao;
 
         carregar(jogadores);
         mostrarMenu();
-        opcao = lerNumero("Sua escolha", 0, 4);
+        opcao = lerNumero("Sua escolha", 0, 5);
         while(opcao != 0){
             if (opcao == 1){
                 jogarAdivinhe(jogadores);
@@ -252,11 +287,13 @@ public class Fliperama {
                 cadastrar(jogadores);
             }else if (opcao == 3) {
                 listar(jogadores);
-            }else{
+            }else if(opcao == 4){
                 jogarPedraPapel(jogadores);
+            }else{
+               excluir(jogadores);
             }
             mostrarMenu();
-            opcao = lerNumero("Sua escolha", 0, 4);
+            opcao = lerNumero("Sua escolha", 0, 5);
         }
 
         salvar(jogadores);
